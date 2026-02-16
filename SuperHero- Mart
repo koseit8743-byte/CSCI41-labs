@@ -1,0 +1,170 @@
+#include <iostream>
+#include <list>
+#include <string>
+using namespace std;
+
+void die() {
+    cout << "BAD INPUT!\n";
+    exit(EXIT_SUCCESS);
+}
+
+struct Item {
+    string name;
+    int price;
+    Item(string name, int price) : name(name), price(price) {
+        if (price < 0) die();
+    }
+};
+
+bool Alphabetical(const Item & a, const Item & b) {
+    return a.name < b.name;
+}
+
+bool PriceCompare(const Item & a, const Item & b) {
+    return a.price > b.price;
+}
+
+int main() {
+    list<Item> Weapons;
+    list<Item> Gadgets;
+    list<Item> Armor;
+    list<Item> clearance;
+    
+    string choice;
+    
+    while(true) {
+        cout << "\nEnter choice (add, buy, clearance, buyclear, emptyclear, quit): " << endl;
+        cin >> choice;
+        if(!cin) die();
+        
+        if(choice == "quit") {
+            break;
+        }
+        else if(choice == "add") {
+            string name, type;
+            int price;
+            
+            cout << "Enter the type (weapon/armor/gadget): " << endl;
+            cin >> type;
+            if(!cin) die();
+            
+            cout << "Name? " << endl;
+            cin >> name;
+            if(!cin) die();
+            
+            cout << "What's the price for this? " << endl;
+            cin >> price;
+            if(!cin) die();
+            
+            Item newItem(name, price);
+            
+            if(type == "weapon") {
+                Weapons.push_back(newItem);
+                cout << "Added the weapon" << endl;
+            }
+            else if(type == "armor") {
+                Armor.push_back(newItem);
+                Armor.sort(Alphabetical);
+                cout << "Added the armor" << endl;
+            }
+            else if(type == "gadget") {
+                Gadgets.push_back(newItem);
+                Gadgets.sort(PriceCompare);
+                cout << "Added the gadget" << endl;
+            }
+            else {
+                cout << "No idea what you're talking about" << endl;
+            }
+        }
+        else if(choice == "buy") {
+            string type;
+            cout << "What type do you want (weapon/armor/gadget)?" << endl;
+            cin >> type;
+            if(!cin) die();
+            
+            if(type == "weapon") {
+                if(Weapons.empty()) {
+                    cout << "Ran out of those, sorry" << endl;
+                }
+                else {
+                    Item bought = Weapons.front();
+                    cout << "You bought " << bought.name << " for $" << bought.price << endl;
+                    Weapons.pop_front();
+                }
+            }
+            else if(type == "armor") {
+                if(Armor.empty()) {
+                    cout << "Ran out of those, sorry" << endl;
+                }
+                else {
+                    Item bought = Armor.front();
+                    cout << "You bought " << bought.name << " for $" << bought.price << endl;
+                    Armor.pop_front();
+                }
+            }
+            else if(type == "gadget") {
+                if(Gadgets.empty()) {
+                    cout << "Ran out of those, sorry" << endl;
+                }
+                else {
+                    Item bought = Gadgets.front();
+                    cout << "You bought " << bought.name << " for $" << bought.price << endl;
+                    Gadgets.pop_front();
+                }
+            }
+            else {
+                cout << "Wrong choice bud" << endl;
+            }
+        }
+        else if(choice == "clearance") {
+            string type;
+            cout << "Which list do you want to put in clearance (weapon/armor/gadget)?" << endl;
+            cin >> type;
+            if(!cin) die();
+            
+            if(type == "weapon") {
+                clearance.splice(clearance.end(), Weapons);
+                cout << "Weapons are now moved to clearance" << endl;
+            }
+            else if(type == "armor") {
+                clearance.splice(clearance.end(), Armor);
+                cout << "Armor now moved to clearance" << endl;
+            }
+            else if(type == "gadget") {
+                clearance.splice(clearance.end(), Gadgets);
+                cout << "Gadgets now moved to clearance" << endl;
+            }
+            else {
+                cout << "Retype that bud" << endl;
+            }
+        }
+        else if(choice == "buyclear") {
+            if(clearance.empty()) {
+                cout << "Clearance rack is empty!" << endl;
+            }
+            else {
+                Item bought = clearance.front();
+                int halfPrice = bought.price / 2;
+                cout << "Clearance buy: " << bought.name 
+                     << " was $" << bought.price 
+                     << ", now $" << halfPrice << endl;
+                clearance.pop_front();
+            }
+        }
+        else if(choice == "emptyclear") {
+            clearance.clear();
+            cout << "Clearance rack emptied!" << endl;
+        }
+        else {
+            cout << "Unknown command!" << endl;
+        }
+        
+        
+        cout << "\nWeapons: " << Weapons.size() 
+             << " | Armor: " << Armor.size()
+             << " | Gadgets: " << Gadgets.size()
+             << " | Clearance: " << clearance.size() << endl;
+    }
+    
+    return 0;
+}
